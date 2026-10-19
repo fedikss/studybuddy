@@ -1,0 +1,14 @@
+{
+  "name": "studybuddy-api",
+  "version": "0.1.0",
+  "description": "StudyBuddy: серверная часть платформы взаимного обучения студентов (MVP)",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/index.js",
+    "lint": "node scripts/lint.mjs",
+    "test": "node --test",
+    "build": "node scripts/build.mjs"
+  }
+}
