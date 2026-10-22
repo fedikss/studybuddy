@@ -31,3 +31,16 @@ test('слот должен быть в формате День-Час', () => {
   const errors = validateProfile({ ...valid, slots: ['Mon-25', 'Funday-10'] });
   assert.equal(errors.length, 2);
 });
+
+test('не-объект возвращает ошибку', () => {
+  assert.deepEqual(validateProfile(null), ['Профиль должен быть объектом']);
+});
+
+test('неизвестный уровень отклоняется', () => {
+  const errors = validateProfile({ ...valid, teach: [{ subject: 'Python', level: 'guru' }] });
+  assert.equal(errors.length, 1);
+});
+
+test('неизвестный формат занятий отклоняется', () => {
+  assert.equal(validateProfile({ ...valid, formats: ['smoke-signals'] }).length, 1);
+});
