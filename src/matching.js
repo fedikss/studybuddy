@@ -4,7 +4,7 @@ const LEVELS = ['beginner', 'intermediate', 'advanced'];
 const WEIGHTS = { subject: 50, level: 20, reciprocity: 15, slots: 15, format: 5, rating: 10 };
 const MAX_SCORE = Object.values(WEIGHTS).reduce((a, b) => a + b, 0);
 
-const norm = (s) => String(s);
+const norm = (s) => String(s).trim().toLowerCase();
 
 function commonItems(a = [], b = []) {
   const set = new Set(a);

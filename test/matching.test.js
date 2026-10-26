@@ -42,3 +42,8 @@ test('rank сортирует по убыванию оценки и ограни
   assert.equal(list[0].candidateId, 'u2');
   assert.equal(rank(alina, [weak, maxim]).length, 2);
 });
+
+test('предметы сравниваются без учёта регистра и пробелов', () => {
+  const m = { ...maxim, teach: [{ subject: '  математический АНАЛИЗ ', level: 'advanced' }] };
+  assert.ok(scorePair(alina, m));
+});
