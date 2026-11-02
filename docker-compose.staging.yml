@@ -1,0 +1,9 @@
+services:
+  api:
+    image: ${IMAGE:-studybuddy-api:latest}
+    container_name: studybuddy-api
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
