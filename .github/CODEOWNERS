@@ -1,0 +1,6 @@
+# Владельцы кода: автоматически назначаются ревьюерами PR
+*                      @studybuddy/tech-lead
+/.github/              @studybuddy/devops
+/docs/                 @studybuddy/project-manager
+/src/matching.js       @studybuddy/backend
+/src/meetings.js       @studybuddy/backend
