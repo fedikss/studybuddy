@@ -42,6 +42,7 @@ function createServer(profiles = PROFILES) {
       }
       return send(res, 404, { error: 'Не найдено' });
     } catch (err) {
+      if (err instanceof SyntaxError) return send(res, 400, { error: 'Некорректный JSON' });
       return send(res, 500, { error: 'Внутренняя ошибка' });
     }
   });
