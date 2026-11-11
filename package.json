@@ -1,6 +1,6 @@
 {
   "name": "studybuddy-api",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "StudyBuddy: серверная часть платформы взаимного обучения студентов (MVP)",
   "private": true,
   "license": "UNLICENSED",
