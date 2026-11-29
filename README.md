@@ -38,6 +38,10 @@ curl -X POST http://localhost:3000/api/match -H "Content-Type: application/json"
 - Чек-лист проверки кода: [docs/CODE_REVIEW_CHECKLIST.md](docs/CODE_REVIEW_CHECKLIST.md)
 - Журнал проверок кода (ЛР7): [docs/CODE_REVIEW_LOG.md](docs/CODE_REVIEW_LOG.md)
 
+## Управление задачами
+
+Бэклог и доска проекта ведутся в Jira: проект StudyBuddy (ключ SAM1). Номер задачи указывается в названии ветки и в коммитах, например `feature/US-08-search-matching` и `[SAM1-18]`.
+
 ## Версии
 
 См. [CHANGELOG.md](CHANGELOG.md). Версионирование — SemVer (`MAJOR.MINOR.PATCH`).
