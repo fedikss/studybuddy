@@ -41,3 +41,4 @@ curl -X POST http://localhost:3000/api/match -H "Content-Type: application/json"
 ## –í–µ—Ä—Å–∏–∏
 
 –°–º. [CHANGELOG.md](CHANGELOG.md). –í–µ—Ä—Å–∏–æ–Ω–∏—Ä–æ–≤–∞–Ω–∏–µ ‚Äî SemVer (`MAJOR.MINOR.PATCH`).
+Ñ•¨Æ: ®ß¨•≠•≠®• ®ß ¢•‚™® sandbox.
