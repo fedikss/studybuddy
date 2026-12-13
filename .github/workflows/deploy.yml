@@ -1,12 +1,19 @@
 name: Выкладка на сервер
 
-# Ручной запуск: выкладывает на сервер образы, которые опубликовали репозитории сервисов (CD (прод) после слияния в main).
+# Ручной запуск: выкладывает на сервер образы, которые опубликовали репозитории сервисов.
+#   staging    — тестовый сервер, образы :staging (публикуются при слиянии в develop)
+#   production — прод, образы :latest (публикуются при слиянии release/* в main)
 on:
   workflow_dispatch:
     inputs:
+      environment:
+        description: Куда выкладывать
+        type: choice
+        options: [staging, production]
+        default: staging
       tag:
-        description: Тег образов (latest или sha коммита)
-        default: latest
+        description: Тег образов (пусто = staging или latest по выбранному окружению, либо sha коммита)
+        default: ''
 
 permissions:
   contents: read
@@ -17,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     # Включается переменной репозитория DEPLOY_ENABLED=true после настройки сервера
     if: ${{ vars.DEPLOY_ENABLED == 'true' }}
-    environment: production
+    environment: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@v4
       - name: Копирование compose-файла
@@ -31,7 +38,7 @@ jobs:
       - name: Запуск
         uses: appleboy/ssh-action@v1.2.0
         env:
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ inputs.tag || (inputs.environment == 'production' && 'latest' || 'staging') }}
           OWNER: ${{ github.repository_owner }}
         with:
           host: ${{ secrets.DEPLOY_HOST }}
@@ -40,7 +47,7 @@ jobs:
           envs: TAG,OWNER
           script: |
             cd /opt/studybuddy
-            export IMAGE_PREFIX=ghcr.io/$(echo "$OWNER" | tr A-Z a-z)
+            export IMAGE_PREFIX=ghcr.io/$(echo "$OWNER" | tr A-Z a-z) TAG
             docker compose -f docker-compose.prod.yml pull
             docker compose -f docker-compose.prod.yml up -d
       - name: Проверка работоспособности (smoke test)

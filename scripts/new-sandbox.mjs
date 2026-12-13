@@ -1,4 +1,4 @@
-// Создаёт личную sandbox-ветку разработчика в одном из репозиториев проекта (от актуального main) и публикует её.
+// Создаёт личную sandbox-ветку разработчика в одном из репозиториев проекта (от актуального develop) и публикует её.
 //   npm run new-sandbox -- <репозиторий> <номер|имя>
 //   например: npm run new-sandbox -- auth-service 3   → ветка sandbox/backend-3 в studybuddy-auth-service
 //             npm run new-sandbox -- frontend 3       → sandbox/frontend-3 в studybuddy-frontend
@@ -32,8 +32,8 @@ const git = (...a) => {
 
 if (git('status', '--porcelain')) fail('Есть незакоммиченные изменения: сохраните их или сделайте stash.');
 const name = `sandbox/${ROLES[repo]}-${id}`;
-git('fetch', 'origin', 'main');
+git('fetch', 'origin', 'develop');
 if (spawnSync('git', ['-C', dir, 'rev-parse', '--verify', '-q', name]).status === 0) fail(`Ветка ${name} уже существует.`);
-git('switch', '-c', name, 'origin/main');
+git('switch', '-c', name, 'origin/develop');
 if (!local) git('push', '-u', 'origin', name);
-process.stdout.write(`Готово: ${repo}, ветка ${name} (от origin/main)${local ? '' : ', опубликована'}.\n`);
+process.stdout.write(`Готово: ${repo}, ветка ${name} (от origin/develop)${local ? '' : ', опубликована'}.\n`);

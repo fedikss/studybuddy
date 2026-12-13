@@ -42,9 +42,9 @@ cd ../studybuddy-frontend && npm install && npm run dev      # http://localhost:
 
 ## Как мы работаем с Git
 
-У каждого репозитория своя прод-ветка `main` и личные ветки разработчиков `sandbox/<роль>-<номер>` (`backend-1`, `backend-2`, `frontend-1`, `frontend-2`, в главном — `devops-1`). Разработчик пишет в своей sandbox-ветке, затем Pull Request в `main` с проверками CI и Approve. Регламент: [docs/SANDBOX_WORKFLOW.md](docs/SANDBOX_WORKFLOW.md). Новая песочница: `npm run new-sandbox -- auth-service 3`.
+В каждом репозитории действует Git Flow из методички ЛР7: `main` (прод), `develop` (интеграция и тестовый сервер), `feature/*`, `release/*`, `hotfix/*`. Личные ветки разработчиков `sandbox/<роль>-<номер>` (`backend-1`, `backend-2`, `frontend-1`, `frontend-2`, в главном репозитории `devops-1`) — это долгоживущие feature-ветки: PR идёт в `develop`. Регламент: [docs/GIT_FLOW.md](docs/GIT_FLOW.md). Новая песочница: `npm run new-sandbox -- auth-service 3`.
 
-CI/CD: каждый репозиторий сам проверяет код и после слияния в `main` публикует образ в GitHub Container Registry (`ghcr.io/fedikss/<репозиторий>`); этот репозиторий выкладывает образы на сервер (`deploy.yml`, включается `DEPLOY_ENABLED=true`).
+CI/CD: каждый репозиторий на PR в `develop`/`main` запускает линтер, тесты (Node 20 и 22) и сборку Docker-образа; при слиянии в `develop` публикует образ `ghcr.io/fedikss/<репозиторий>:staging`, при слиянии релиза в `main` — `:latest`. Выкладку на тестовый сервер и на прод выполняет workflow «Выкладка на сервер» (`deploy.yml`, включается переменной `DEPLOY_ENABLED=true`).
 
 ## Версии
 
