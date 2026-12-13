@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// В режиме разработки запросы /api и /health проксируются на бэкенд (порт 3000)
+// В режиме разработки запросы /api и /health проксируются на бэкенд (шлюз, порт 3000)
 export default defineConfig({
   plugins: [react()],
   server: {
