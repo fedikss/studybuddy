@@ -9,7 +9,7 @@ x-backend: &backend
 services:
   auth:
     <<: *backend
-    build: { context: backend, dockerfile: Dockerfile, args: { SERVICE: auth-service } }
+    build: { context: ., dockerfile: auth-service/Dockerfile }
     environment:
       <<: *env
       PORT: 4001
@@ -18,7 +18,7 @@ services:
 
   core:
     <<: *backend
-    build: { context: backend, dockerfile: Dockerfile, args: { SERVICE: core-service } }
+    build: { context: ., dockerfile: core-service/Dockerfile }
     environment:
       <<: *env
       PORT: 4002
@@ -29,7 +29,7 @@ services:
 
   gateway:
     <<: *backend
-    build: { context: backend, dockerfile: Dockerfile, args: { SERVICE: gateway } }
+    build: { context: ., dockerfile: gateway/Dockerfile }
     environment:
       <<: *env
       PORT: 3000

@@ -4,8 +4,8 @@
 /docker-compose*.yml            @studybuddy/devops
 /scripts/                       @studybuddy/devops
 /docs/                          @studybuddy/project-manager
-/backend/auth-service/          @studybuddy/backend
-/backend/gateway/               @studybuddy/backend
-/backend/shared/                @studybuddy/backend
-/backend/core-service/          @studybuddy/backend
+/auth-service/                  @studybuddy/backend
+/core-service/                  @studybuddy/backend
+/gateway/                       @studybuddy/backend
+/shared/                        @studybuddy/backend
 /frontend/                      @studybuddy/frontend

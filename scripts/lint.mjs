@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const roots = ['backend', 'scripts'].filter((r) => existsSync(r));
+const roots = ['auth-service', 'core-service', 'gateway', 'shared', 'scripts'].filter((r) => existsSync(r));
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {

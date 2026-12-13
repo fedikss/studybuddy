@@ -5,9 +5,9 @@ import { spawn } from 'node:child_process';
 
 const common = { ...process.env, INTERNAL_KEY: process.env.INTERNAL_KEY || 'dev-internal-key', AUTH_SECRET: process.env.AUTH_SECRET || 'dev-secret-change-me' };
 const services = [
-  { name: 'auth', dir: 'backend/auth-service', env: { PORT: '4001' } },
-  { name: 'core', dir: 'backend/core-service', env: { PORT: '4002', AUTH_URL: 'http://localhost:4001' } },
-  { name: 'gateway', dir: 'backend/gateway', env: { PORT: '3000', AUTH_URL: 'http://localhost:4001', CORE_URL: 'http://localhost:4002' } },
+  { name: 'auth', dir: 'auth-service', env: { PORT: '4001' } },
+  { name: 'core', dir: 'core-service', env: { PORT: '4002', AUTH_URL: 'http://localhost:4001' } },
+  { name: 'gateway', dir: 'gateway', env: { PORT: '3000', AUTH_URL: 'http://localhost:4001', CORE_URL: 'http://localhost:4002' } },
 ];
 const watch = !process.argv.includes('--no-reload');
 

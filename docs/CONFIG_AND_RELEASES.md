@@ -14,7 +14,7 @@
 2. **Шаблон** `.env.example` лежит в репозитории, реальный `.env` — нет (он в `.gitignore`).
 3. **Секреты** (пароли, ключи API, SSH-ключ деплоя) хранятся только в GitHub Secrets / Environments: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, а также `INTERNAL_KEY` и `AUTH_SECRET` на сервере; выкладка включается переменной репозитория `DEPLOY_ENABLED=true`. Доступ к production-секретам — только у техлида и руководителя проекта.
 4. **Изменение конфигурации** проходит как обычная задача: Jira → ветка → PR → ревью. В PR указывается, какие переменные добавлены, и обновляется `.env.example`.
-5. **Единицы конфигурации (CI)**: `package.json` и `package-lock.json` (зависимости), `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose*.yml`, `.github/workflows/*`. Изменять их можно только через PR с одобрением владельца из CODEOWNERS.
+5. **Единицы конфигурации (CI)**: `package.json` и `package-lock.json` (зависимости), `auth-service/Dockerfile`, `core-service/Dockerfile`, `gateway/Dockerfile`, `frontend/Dockerfile`, `docker-compose*.yml`, `.github/workflows/*`. Изменять их можно только через PR с одобрением владельца из CODEOWNERS.
 6. **Зависимости**: добавляются осознанно, версия фиксируется; обновление — отдельной задачей и PR.
 
 ## 3. Версионирование

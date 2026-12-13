@@ -34,10 +34,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { image: auth-service, context: backend, args: SERVICE=auth-service, file: backend/Dockerfile }
-          - { image: core-service, context: backend, args: SERVICE=core-service, file: backend/Dockerfile }
-          - { image: gateway, context: backend, args: SERVICE=gateway, file: backend/Dockerfile }
-          - { image: frontend, context: frontend, args: '', file: frontend/Dockerfile }
+          - { image: auth-service, context: '.', file: auth-service/Dockerfile }
+          - { image: core-service, context: '.', file: core-service/Dockerfile }
+          - { image: gateway, context: '.', file: gateway/Dockerfile }
+          - { image: frontend, context: frontend, file: frontend/Dockerfile }
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -52,7 +52,6 @@ jobs:
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
-          build-args: ${{ matrix.args }}
           push: true
           tags: |
             ${{ env.PREFIX }}/${{ matrix.image }}:latest

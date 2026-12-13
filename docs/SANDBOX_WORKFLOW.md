@@ -1,41 +1,38 @@
 # Работа в sandbox-ветках (с версии 2.0)
 
-У каждого участника команды есть **своя долгоживущая ветка-песочница в каждом сервисе, где он работает**: `sandbox/<слой>-<сервис>-<номер>`. Разработчик работает только в ней. Готовое вливается в **`main`** — это прод: из `main` собираются и публикуются образы (workflow «CD (прод)»).
+Сервисы — это **проекты в репозитории** (`frontend/`, `auth-service/`, `core-service/`, `gateway/`), а не ветки. У каждого участника команды **одна долгоживущая ветка-песочница** `sandbox/<роль>-<номер>`, в ней он и работает в «своих» проектах. Готовое вливается в **`main`** — это прод: из `main` собираются и публикуются образы (workflow «CD (прод)»).
 
 ```
-backend   auth  ── sandbox/backend-auth-1,  sandbox/backend-auth-2  ─┐
-backend   core  ── sandbox/backend-core-1,  sandbox/backend-core-2  ─┤
-frontend  web   ── sandbox/frontend-web-1,  sandbox/frontend-web-2  ─┼─► Pull Request ─► main (прод) ─► CI/CD ─► образы в GHCR
-frontend  admin ── sandbox/frontend-admin-1, sandbox/frontend-admin-2 ┤
-devops          ── sandbox/devops-1                                  ─┘
+sandbox/backend-1  ─┐
+sandbox/backend-2  ─┤
+sandbox/frontend-1 ─┼─► Pull Request ─► main (прод) ─► CI/CD ─► 4 образа в GHCR
+sandbox/frontend-2 ─┤
+sandbox/devops-1   ─┘
 ```
 
-## Ветки команды
+## Проекты и ветки команды
 
-Два бэкендера (1 и 2) и два фронтендера (1 и 2); у каждого своя песочница в каждом из двух сервисов своего слоя.
+| Ветка | Проекты (зона ответственности) |
+|---|---|
+| `sandbox/backend-1` | `auth-service/`, `gateway/`, `shared/` |
+| `sandbox/backend-2` | `core-service/` |
+| `sandbox/frontend-1` | `frontend/` — вход, регистрация, профиль, поиск |
+| `sandbox/frontend-2` | `frontend/` — календарь, занятия, комната, отзыв, админ-панель (`pages/admin`) |
+| `sandbox/devops-1` | `.github/`, `scripts/`, `docs/`, `docker-compose*.yml`, интеграционные тесты |
 
-| Ветка | Сервис | Каталог |
-|---|---|---|
-| `sandbox/backend-auth-1`, `sandbox/backend-auth-2` | auth | `backend/auth-service/` (+ `backend/gateway/`, `backend/shared/`) |
-| `sandbox/backend-core-1`, `sandbox/backend-core-2` | core | `backend/core-service/` |
-| `sandbox/frontend-web-1`, `sandbox/frontend-web-2` | web (экраны пользователя: вход, регистрация, профиль, поиск, календарь, занятия, комната, отзыв) | `frontend/src/` кроме `pages/admin/` |
-| `sandbox/frontend-admin-1`, `sandbox/frontend-admin-2` | admin (админ-панель: дашборд, пользователи, модерация) | `frontend/src/pages/admin/` |
-| `sandbox/devops-1` | CI/CD, Docker, документы | `.github/`, `scripts/`, `docs/`, `docker-compose*.yml` |
-
-Работа бэкендера или фронтендера в другом сервисе — это новая ветка в нём (чужие песочницы не трогаем).
+Зона ответственности задаёт ревьюеров (CODEOWNERS), но не запрещает править другие проекты: изменение в чужом проекте согласуйте с его владельцем в PR.
 
 Новая песочница создаётся одной командой:
 
 ```bash
-npm run new-sandbox -- backend auth 3      # → sandbox/backend-auth-3 от актуального main
-npm run new-sandbox -- frontend admin 3    # → sandbox/frontend-admin-3
-npm run new-sandbox -- devops 2            # → sandbox/devops-2
+npm run new-sandbox -- backend 3      # → sandbox/backend-3 от актуального main
+npm run new-sandbox -- frontend 3     # → sandbox/frontend-3
 ```
 
 ## Ежедневная работа
 
 ```bash
-git switch sandbox/frontend-web-1
+git switch sandbox/frontend-1
 git fetch origin && git merge origin/main     # подтянуть свежий main
 # ... работа, небольшие коммиты (Conventional Commits, ключ Jira в конце) ...
 npm run lint && npm test                      # серверные тесты
@@ -45,7 +42,7 @@ git push
 
 ## Слияние в прод
 
-1. Откройте Pull Request **`sandbox/<слой>-<сервис>-<номер>` → `main`** (шаблон описания подставится сам).
+1. Откройте Pull Request **`sandbox/<роль>-<номер>` → `main`** (шаблон описания подставится сам).
 2. Запустятся проверки: линтер и тесты (Node 20 и 22), фронтенд, сборка, Docker-образы и «Политика веток».
 3. Ревью: другой участник (по CODEOWNERS) оставляет замечания или нажимает Approve.
 4. После зелёных проверок и одобрения — **Merge pull request** (merge commit, ветка **не удаляется**: песочница живёт дальше).

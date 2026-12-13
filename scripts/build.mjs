@@ -14,7 +14,7 @@ function copyDir(from, to) {
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 rmSync('dist', { recursive: true, force: true });
-copyDir('backend', 'dist/backend');
+['auth-service', 'core-service', 'gateway', 'shared'].forEach((d) => copyDir(d, `dist/${d}`));
 copyFileSync('package.json', 'dist/package.json');
 writeFileSync(
   'dist/version.json',
