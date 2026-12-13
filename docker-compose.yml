@@ -1,0 +1,49 @@
+# Репозитории сервисов должны лежать рядом (npm run setup).
+# Вся система локально:  docker compose up --build   →  http://localhost:3000
+# Секреты по умолчанию — только для разработки; для сервера используйте docker-compose.prod.yml.
+x-backend: &backend
+  restart: unless-stopped
+  environment: &env
+    INTERNAL_KEY: ${INTERNAL_KEY:-dev-internal-key}
+    AUTH_SECRET: ${AUTH_SECRET:-dev-secret-change-me}
+
+services:
+  auth:
+    <<: *backend
+    build: { context: ../studybuddy-auth-service }
+    environment:
+      <<: *env
+      PORT: 4001
+      DATA_FILE: /data/auth.json
+    volumes: [auth-data:/data]
+
+  core:
+    <<: *backend
+    build: { context: ../studybuddy-core-service }
+    environment:
+      <<: *env
+      PORT: 4002
+      AUTH_URL: http://auth:4001
+      DATA_FILE: /data/core.json
+    volumes: [core-data:/data]
+    depends_on: [auth]
+
+  gateway:
+    <<: *backend
+    build: { context: ../studybuddy-gateway }
+    environment:
+      <<: *env
+      PORT: 3000
+      AUTH_URL: http://auth:4001
+      CORE_URL: http://core:4002
+    depends_on: [auth, core]
+
+  frontend:
+    restart: unless-stopped
+    build: ../studybuddy-frontend
+    ports: ["3000:80"]
+    depends_on: [gateway]
+
+volumes:
+  auth-data:
+  core-data:

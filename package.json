@@ -1,14 +1,16 @@
 {
-  "name": "studybuddy-api",
-  "version": "1.0.1",
-  "description": "StudyBuddy: серверная часть платформы взаимного обучения студентов (MVP)",
+  "name": "studybuddy",
+  "version": "2.0.0",
+  "description": "StudyBuddy: главный репозиторий — документация, docker-compose, сквозные тесты и запуск всех проектов",
   "private": true,
   "license": "UNLICENSED",
   "engines": { "node": ">=20" },
   "scripts": {
-    "start": "node src/index.js",
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "start": "node scripts/dev.mjs --no-reload",
     "lint": "node scripts/lint.mjs",
-    "test": "node --test",
-    "build": "node scripts/build.mjs"
+    "test": "node scripts/test.mjs",
+    "new-sandbox": "node scripts/new-sandbox.mjs"
   }
 }
