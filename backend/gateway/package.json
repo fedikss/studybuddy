@@ -1,0 +1,9 @@
+{
+  "name": "studybuddy-gateway",
+  "version": "2.0.0",
+  "description": "StudyBuddy: API-шлюз (единая точка входа, проверка токенов, маршрутизация в сервисы)",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node src/index.js" }
+}

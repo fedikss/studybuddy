@@ -1,28 +1,17 @@
 'use strict';
 
-const fs = require('node:fs');
-const { hashPassword } = require('./auth');
+const { createJsonState, nextId } = require('../../shared/store');
+const { PROFILES, ADMIN } = require('../../shared/seed');
 
-const DEMO_PASSWORD = 'studybuddy1';
-const ADMIN = { email: 'admin@studybuddy.ru', password: 'admin12345', name: 'Администратор' };
 const DAY_MS = 24 * 3600 * 1000;
 
 /**
- * Хранилище данных в памяти с необязательным сохранением в JSON-файл.
- * Для MVP этого достаточно; интерфейс (users/meetings/…) легко заменить на БД.
+ * Хранилище core-сервиса: профили, занятия, сообщения чата, отзывы и жалобы.
+ * Пароли здесь не хранятся — это зона ответственности auth-service.
  */
-function createStore({ profiles = [], file = null, now = () => new Date() } = {}) {
-  let state = null;
-  if (file && fs.existsSync(file)) {
-    try {
-      state = JSON.parse(fs.readFileSync(file, 'utf8'));
-    } catch {
-      state = null;
-    }
-  }
-  if (!state) state = seed(profiles, now());
-
-  const store = {
+function createStore({ profiles = PROFILES, file = null, now = () => new Date() } = {}) {
+  const { state, save } = createJsonState(file, () => seed(profiles, now()));
+  return {
     get users() {
       return state.users;
     },
@@ -41,20 +30,12 @@ function createStore({ profiles = [], file = null, now = () => new Date() } = {}
     get reports() {
       return state.reports;
     },
-    nextId(prefix, list) {
-      const max = list.reduce((m, x) => Math.max(m, Number(String(x.id).slice(prefix.length)) || 0), 0);
-      return `${prefix}${max + 1}`;
-    },
-    save() {
-      if (file) fs.writeFileSync(file, JSON.stringify(state, null, 2));
-    },
+    nextId,
+    save,
   };
-  store.save();
-  return store;
 }
 
 function seed(profiles, now) {
-  const hash = hashPassword(DEMO_PASSWORD);
   const users = profiles.map((p, i) => ({
     goal: 'exam',
     about: '',
@@ -64,15 +45,13 @@ function seed(profiles, now) {
     ratingVotes: 5,
     createdAt: new Date(now.getTime() - (20 - i * 3) * DAY_MS).toISOString(),
     ...p,
-    passHash: hash,
   }));
   users.push({
-    id: 'admin',
+    id: ADMIN.id,
     name: ADMIN.name,
     email: ADMIN.email,
     role: 'admin',
     status: 'active',
-    passHash: hashPassword(ADMIN.password),
     teach: [],
     learn: [],
     slots: [],
@@ -112,4 +91,4 @@ function seed(profiles, now) {
   return { users, meetings: [], messages: [], reviews: [], reports };
 }
 
-module.exports = { createStore, DEMO_PASSWORD, ADMIN };
+module.exports = { createStore };

@@ -1,0 +1,9 @@
+{
+  "name": "studybuddy-auth-service",
+  "version": "2.0.0",
+  "description": "StudyBuddy: сервис аутентификации (регистрация, вход, токены, блокировка)",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node src/index.js" }
+}

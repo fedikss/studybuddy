@@ -4,6 +4,7 @@ import { join } from 'node:path';
 function copyDir(from, to) {
   mkdirSync(to, { recursive: true });
   for (const name of readdirSync(from)) {
+    if (name === 'node_modules' || name === 'test') continue;
     const source = join(from, name);
     const target = join(to, name);
     if (statSync(source).isDirectory()) copyDir(source, target);
@@ -13,18 +14,10 @@ function copyDir(from, to) {
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 rmSync('dist', { recursive: true, force: true });
-copyDir('src', 'dist/src');
+copyDir('backend', 'dist/backend');
 copyFileSync('package.json', 'dist/package.json');
 writeFileSync(
   'dist/version.json',
-  JSON.stringify(
-    {
-      version: pkg.version,
-      commit: process.env.GITHUB_SHA || 'local',
-      builtAt: new Date().toISOString(),
-    },
-    null,
-    2,
-  ) + '\n',
+  JSON.stringify({ version: pkg.version, commit: process.env.GITHUB_SHA || 'local', builtAt: new Date().toISOString() }, null, 2) + '\n',
 );
-process.stdout.write(`Сборка ${pkg.version} готова: dist/\n`);
+process.stdout.write(`Сборка бэкенда ${pkg.version} готова: dist/\n`);
