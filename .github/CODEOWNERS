@@ -1,6 +1,11 @@
 # Владельцы кода: автоматически назначаются ревьюерами PR
-*                      @studybuddy/tech-lead
-/.github/              @studybuddy/devops
-/docs/                 @studybuddy/project-manager
-/src/matching.js       @studybuddy/backend
-/src/meetings.js       @studybuddy/backend
+*                               @studybuddy/tech-lead
+/.github/                       @studybuddy/devops
+/docker-compose*.yml            @studybuddy/devops
+/scripts/                       @studybuddy/devops
+/docs/                          @studybuddy/project-manager
+/backend/auth-service/          @studybuddy/backend
+/backend/gateway/               @studybuddy/backend
+/backend/shared/                @studybuddy/backend
+/backend/core-service/          @studybuddy/backend
+/frontend/                      @studybuddy/frontend

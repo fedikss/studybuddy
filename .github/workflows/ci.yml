@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [develop, main, 'release/**', 'hotfix/**']
+    branches: [main, 'hotfix/**']
   push:
-    branches: [develop]
+    branches: [main, 'sandbox/**', 'hotfix/**']
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -28,7 +28,7 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: Линтер
         run: npm run lint
-      - name: Автоматические тесты
+      - name: Тесты сервисов (auth, core, gateway + интеграционные)
         run: npm test
 
   web:
@@ -36,14 +36,14 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: web
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: frontend/package-lock.json
       - name: Установка зависимостей
         run: npm ci
       - name: Тесты
@@ -60,7 +60,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Сборка
+      - name: Сборка бэкенда
         run: npm run build
       - name: Сохранить сборку
         uses: actions/upload-artifact@v4
@@ -68,3 +68,26 @@ jobs:
           name: studybuddy-dist-${{ github.sha }}
           path: dist/
           retention-days: 14
+
+  docker:
+    name: Docker-образ (${{ matrix.image }})
+    needs: [test, web]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: auth-service, context: backend, args: SERVICE=auth-service, file: backend/Dockerfile }
+          - { image: core-service, context: backend, args: SERVICE=core-service, file: backend/Dockerfile }
+          - { image: gateway, context: backend, args: SERVICE=gateway, file: backend/Dockerfile }
+          - { image: frontend, context: frontend, args: '', file: frontend/Dockerfile }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Проверка сборки образа (без публикации)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          build-args: ${{ matrix.args }}
+          push: false
