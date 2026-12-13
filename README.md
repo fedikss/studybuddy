@@ -1,43 +1,51 @@
-# StudyBuddy API
+# StudyBuddy
 
-Серверная часть платформы взаимного обучения студентов (MVP). Репозиторий учебный: на нём отрабатываются Git Flow, проверка кода и CI/CD (лабораторная работа №7).
+Платформа взаимного обучения студентов: находишь партнёра, которому можешь помочь и который поможет тебе, записываешься на занятие, общаешься в комнате и оставляешь отзыв.
 
-## Что внутри
+Проект состоит из **отдельных репозиториев** (у каждого свой код, тесты, CI/CD и Docker-образ). Этот репозиторий — главный: схема системы, документация, `docker-compose`, сквозные тесты и скрипты для запуска всего вместе.
 
-| Модуль | Назначение | Задача в Jira |
+| Репозиторий | Что это | Порт |
 |---|---|---|
-| `src/profile.js` | валидация профиля пользователя | SAM1-17 (US-07) |
-| `src/matching.js` | подбор партнёров по предмету, уровню, времени | SAM1-18 (US-08) |
-| `src/meetings.js` | запись и отмена занятий | SAM1-19 (US-09) |
-| `src/server.js` | HTTP API (`/health`, `/api/profiles`, `/api/match`) | SAM1-22 (US-12) |
-| `.github/workflows` | CI/CD: проверки, сборка, деплой на тестовый сервер, релиз | SAM1-20 (US-10) |
+| [studybuddy](https://github.com/fedikss/studybuddy) | главный: документы, compose, сквозные тесты | — |
+| [studybuddy-frontend](https://github.com/fedikss/studybuddy-frontend) | веб-интерфейс (React + Vite, 11 экранов по макетам Figma) | 5173 (dev) / 80 (nginx) |
+| [studybuddy-gateway](https://github.com/fedikss/studybuddy-gateway) | API-шлюз: единая точка входа, проверка токенов | 3000 |
+| [studybuddy-auth-service](https://github.com/fedikss/studybuddy-auth-service) | аутентификация: регистрация, вход, токены, блокировка | 4001 |
+| [studybuddy-core-service](https://github.com/fedikss/studybuddy-core-service) | профили, подбор партнёров, занятия, чат, отзывы, модерация | 4002 |
+
+```
+Браузер ─► frontend (nginx) ─► gateway :3000 ─┬─► auth-service :4001
+                                              └─► core-service :4002 ──► auth-service (блокировка)
+```
+
+Подробнее: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Быстрый старт
 
-Требуется Node.js 20 или новее. Внешних зависимостей нет.
+Нужен Node.js 20+ и Git. Репозитории должны лежать **рядом** в одной папке.
 
 ```bash
-npm run lint     # проверка кода
-npm test         # автоматические тесты
-npm run build    # сборка в папку dist/
-npm start        # запуск API на порту 3000 (переменная PORT)
+git clone https://github.com/fedikss/studybuddy.git && cd studybuddy
+npm run setup          # клонирует остальные репозитории рядом
+npm run dev            # auth :4001, core :4002, gateway :3000
+# в другом окне:
+cd ../studybuddy-frontend && npm install && npm run dev      # http://localhost:5173
 ```
 
-Проверка работы:
+Через Docker: `docker compose up --build` (в этом репозитории) → http://localhost:3000.
 
-```bash
-curl http://localhost:3000/health
-curl -X POST http://localhost:3000/api/match -H "Content-Type: application/json" -d '{"seekerId":"u1"}'
-```
+Демо-вход: `alina@edu.hse.ru` / `studybuddy1`, администратор: `admin@studybuddy.ru` / `admin12345`.
 
-## Ветки и процессы
+## Проверки
 
-- Регламент ветвления: [docs/GIT_FLOW.md](docs/GIT_FLOW.md)
-- Конфигурации и релизы: [docs/CONFIG_AND_RELEASES.md](docs/CONFIG_AND_RELEASES.md)
-- Защита веток на GitHub: [docs/BRANCH_PROTECTION.md](docs/BRANCH_PROTECTION.md)
-- Чек-лист проверки кода: [docs/CODE_REVIEW_CHECKLIST.md](docs/CODE_REVIEW_CHECKLIST.md)
-- Журнал проверок кода (ЛР7): [docs/CODE_REVIEW_LOG.md](docs/CODE_REVIEW_LOG.md)
+- В каждом репозитории: `npm run lint` и `npm test` (во frontend — `npm test` и `npm run build`).
+- Здесь: `npm test` — сквозные тесты: auth, core и gateway поднимаются вместе и проходят сценарии вход → поиск → запись → чат → отзыв → модерация.
+
+## Как мы работаем с Git
+
+В каждом репозитории действует Git Flow из методички ЛР7: `main` (прод), `develop` (интеграция и тестовый сервер), `feature/*`, `release/*`, `hotfix/*`. Личные ветки разработчиков `sandbox/<роль>-<номер>` (`backend-1`, `backend-2`, `frontend-1`, `frontend-2`, в главном репозитории `devops-1`) — это долгоживущие feature-ветки: PR идёт в `develop`. Регламент: [docs/GIT_FLOW.md](docs/GIT_FLOW.md). Новая песочница: `npm run new-sandbox -- auth-service 3`.
+
+CI/CD: каждый репозиторий на PR в `develop`/`main` запускает линтер, тесты (Node 20 и 22) и сборку Docker-образа; при слиянии в `develop` публикует образ `ghcr.io/fedikss/<репозиторий>:staging`, при слиянии релиза в `main` — `:latest`. Выкладку на тестовый сервер и на прод выполняет workflow «Выкладка на сервер» (`deploy.yml`, включается переменной `DEPLOY_ENABLED=true`).
 
 ## Версии
 
-См. [CHANGELOG.md](CHANGELOG.md). Версионирование — SemVer (`MAJOR.MINOR.PATCH`).
+См. [CHANGELOG.md](CHANGELOG.md). Версионирование — SemVer. Jira: проект SAM1.

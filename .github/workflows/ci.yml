@@ -4,7 +4,9 @@ on:
   pull_request:
     branches: [develop, main, 'release/**', 'hotfix/**']
   push:
-    branches: [develop]
+    branches: [develop, main, 'feature/**', 'sandbox/**', 'release/**', 'hotfix/**']
+  schedule:
+    - cron: '0 5 * * 1'   # раз в неделю: проверка, что сервисы по-прежнему работают вместе
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -14,37 +16,41 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Проверки (Node ${{ matrix.node }})
+  e2e:
+    name: Сквозные тесты (все сервисы вместе)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node: [20, 22]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
-      - name: Линтер
-        run: npm run lint
-      - name: Автоматические тесты
-        run: npm test
-
-  build:
-    name: Сборка
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
+          path: studybuddy
       - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/studybuddy-auth-service
+          path: studybuddy-auth-service
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/studybuddy-core-service
+          path: studybuddy-core-service
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/studybuddy-gateway
+          path: studybuddy-gateway
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Сборка
-        run: npm run build
-      - name: Сохранить сборку
-        uses: actions/upload-artifact@v4
-        with:
-          name: studybuddy-dist-${{ github.sha }}
-          path: dist/
-          retention-days: 14
+      - name: Линтер
+        working-directory: studybuddy
+        run: npm run lint
+      - name: Сквозные тесты
+        working-directory: studybuddy
+        run: npm test
+
+  compose:
+    name: Проверка docker-compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Разбор compose-файлов
+        run: |
+          docker compose -f docker-compose.yml config -q
+          IMAGE_PREFIX=ghcr.io/x INTERNAL_KEY=k AUTH_SECRET=s docker compose -f docker-compose.prod.yml config -q

@@ -1,6 +1,20 @@
 # Регламент Git Flow проекта StudyBuddy
 
-Документ обязателен для всех участников команды. Ответственный за соблюдение — руководитель проекта, технический владелец репозитория — техлид.
+## 0. Репозитории проекта и личные ветки
+
+С версии 2.0 система состоит из пяти репозиториев; **в каждом действует один и тот же Git Flow** (разделы ниже):
+
+| Репозиторий | Что в нём | Личные ветки |
+|---|---|---|
+| `studybuddy` | документы, compose, сквозные тесты | `sandbox/devops-1` |
+| `studybuddy-auth-service` | аутентификация | `sandbox/backend-1`, `sandbox/backend-2` |
+| `studybuddy-core-service` | основная логика | `sandbox/backend-1`, `sandbox/backend-2` |
+| `studybuddy-gateway` | API-шлюз | `sandbox/backend-1`, `sandbox/backend-2` |
+| `studybuddy-frontend` | веб-интерфейс | `sandbox/frontend-1`, `sandbox/frontend-2` |
+
+**Личная ветка `sandbox/<роль>-<номер>` — это долгоживущая feature-ветка разработчика**: от неё делаются PR в `develop`, ветка после слияния не удаляется. Для разовой задачи по Jira по-прежнему создаётся обычная `feature/<ключ>-<описание>`. Новая песочница: `npm run new-sandbox -- auth-service 3` (создаётся от `develop`).
+
+Сквозной путь изменения: `sandbox/*` или `feature/*` → PR в `develop` (CI + Approve) → образ `:staging` и выкладка на тестовый сервер → `release/X.Y.Z` → PR в `main` (2 Approve) → образ `:latest`, тег `vX.Y.Z`, выкладка на прод (workflow «Выкладка на сервер» в `studybuddy`). Автоматически проверяет имена веток workflow «Политика веток».
 
 ## 1. Ветки
 

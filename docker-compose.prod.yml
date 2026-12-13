@@ -1,0 +1,38 @@
+# Продакшен/сервер: образы берутся из GitHub Container Registry, секреты обязательны.
+#   IMAGE_PREFIX=ghcr.io/<владелец>/<репозиторий>  TAG=<sha или latest>  docker compose -f docker-compose.prod.yml up -d
+x-backend: &backend
+  restart: unless-stopped
+  environment: &env
+    NODE_ENV: production
+    INTERNAL_KEY: ${INTERNAL_KEY:?задайте INTERNAL_KEY}
+    AUTH_SECRET: ${AUTH_SECRET:?задайте AUTH_SECRET}
+
+services:
+  auth:
+    <<: *backend
+    image: ${IMAGE_PREFIX:?}/studybuddy-auth-service:${TAG:-latest}
+    environment: { <<: *env, PORT: 4001, DATA_FILE: /data/auth.json }
+    volumes: [auth-data:/data]
+
+  core:
+    <<: *backend
+    image: ${IMAGE_PREFIX:?}/studybuddy-core-service:${TAG:-latest}
+    environment: { <<: *env, PORT: 4002, AUTH_URL: "http://auth:4001", DATA_FILE: /data/core.json }
+    volumes: [core-data:/data]
+    depends_on: [auth]
+
+  gateway:
+    <<: *backend
+    image: ${IMAGE_PREFIX:?}/studybuddy-gateway:${TAG:-latest}
+    environment: { <<: *env, PORT: 3000, AUTH_URL: "http://auth:4001", CORE_URL: "http://core:4002" }
+    depends_on: [auth, core]
+
+  frontend:
+    restart: unless-stopped
+    image: ${IMAGE_PREFIX:?}/studybuddy-frontend:${TAG:-latest}
+    ports: ["80:80"]
+    depends_on: [gateway]
+
+volumes:
+  auth-data:
+  core-data:
