@@ -57,7 +57,7 @@ cd frontend && npm test && npm run build       # тесты и сборка фр
 
 ## Как мы работаем с Git
 
-У каждого участника своя ветка `sandbox/<роль>-<номер>`, а в `main` (прод) вливаются только они — через Pull Request с проверками CI. Регламент: [docs/SANDBOX_WORKFLOW.md](docs/SANDBOX_WORKFLOW.md). Новая песочница: `npm run new-sandbox -- frontend 3`.
+У каждого участника своя ветка `sandbox/<слой>-<сервис>-<номер>`, а в `main` (прод) вливаются только они — через Pull Request с проверками CI. Регламент: [docs/SANDBOX_WORKFLOW.md](docs/SANDBOX_WORKFLOW.md). Новая песочница: `npm run new-sandbox -- frontend admin 3`.
 
 CI/CD ([.github/workflows](.github/workflows)): `ci.yml` — линтер, тесты (Node 20 и 22), фронтенд, сборка, Docker-образы; `cd.yml` — после слияния в `main` публикует образы в GHCR и (если включено) выкладывает на сервер; `release.yml` — релиз по тегу `vX.Y.Z`; `branch-policy.yml` — в `main` только из `sandbox/*` и `hotfix/*`.
 

@@ -19,5 +19,5 @@ jobs:
         run: |
           case "$HEAD_REF" in
             sandbox/*|hotfix/*) echo "Ветка $HEAD_REF допустима" ;;
-            *) echo "В main можно вливать только sandbox/<роль>-<имя> или hotfix/*, а не $HEAD_REF"; exit 1 ;;
+            *) echo "В main можно вливать только sandbox/<слой>-<сервис>-<номер> или hotfix/*, а не $HEAD_REF"; exit 1 ;;
           esac

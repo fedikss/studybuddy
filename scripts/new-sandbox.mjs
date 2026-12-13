@@ -1,20 +1,27 @@
-// Создаёт личную sandbox-ветку разработчика от актуального main и публикует её.
-//   npm run new-sandbox -- <роль> <имя|номер>        например: npm run new-sandbox -- frontend 3
+// Создаёт личную sandbox-ветку разработчика в одном сервисе от актуального main и публикует её.
+//   npm run new-sandbox -- <слой> <сервис> <имя|номер>
+//   например: npm run new-sandbox -- backend auth 3   →  sandbox/backend-auth-3
+//             npm run new-sandbox -- devops 2         →  sandbox/devops-2
 //   добавьте --local, чтобы не пушить ветку
 import { spawnSync } from 'node:child_process';
 
-const ROLES = ['backend', 'frontend', 'devops'];
+const SERVICES = { backend: ['auth', 'core', 'gateway'], frontend: ['web', 'admin'], devops: [] };
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const local = process.argv.includes('--local');
-const [role, id] = args;
+const [layer, ...rest] = args;
+const service = SERVICES[layer] && SERVICES[layer].length ? rest[0] : null;
+const id = SERVICES[layer] && SERVICES[layer].length ? rest[1] : rest[0];
 
 const fail = (msg) => {
   process.stderr.write(`${msg}\n`);
   process.exit(1);
 };
 
-if (!ROLES.includes(role) || !id || !/^[a-z0-9][a-z0-9-]*$/.test(id)) {
-  fail(`Использование: npm run new-sandbox -- <${ROLES.join('|')}> <имя-латиницей|номер>`);
+const usage = Object.entries(SERVICES)
+  .map(([l, list]) => (list.length ? `${l} <${list.join('|')}> <номер>` : `${l} <номер>`))
+  .join('\n  ');
+if (!SERVICES[layer] || (SERVICES[layer].length && !SERVICES[layer].includes(service)) || !id || !/^[a-z0-9][a-z0-9-]*$/.test(id)) {
+  fail(`Использование: npm run new-sandbox -- <слой> ...\n  ${usage}`);
 }
 
 const git = (...a) => {
@@ -24,7 +31,7 @@ const git = (...a) => {
 };
 
 if (git('status', '--porcelain')) fail('Есть незакоммиченные изменения: сохраните их или сделайте stash.');
-const name = `sandbox/${role}-${id}`;
+const name = `sandbox/${[layer, service, id].filter(Boolean).join('-')}`;
 git('fetch', 'origin', 'main');
 if (spawnSync('git', ['rev-parse', '--verify', '-q', name]).status === 0) fail(`Ветка ${name} уже существует.`);
 git('switch', '-c', name, 'origin/main');
