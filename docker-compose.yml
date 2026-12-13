@@ -1,3 +1,4 @@
+# Репозитории сервисов должны лежать рядом (npm run setup).
 # Вся система локально:  docker compose up --build   →  http://localhost:3000
 # Секреты по умолчанию — только для разработки; для сервера используйте docker-compose.prod.yml.
 x-backend: &backend
@@ -9,7 +10,7 @@ x-backend: &backend
 services:
   auth:
     <<: *backend
-    build: { context: ., dockerfile: auth-service/Dockerfile }
+    build: { context: ../studybuddy-auth-service }
     environment:
       <<: *env
       PORT: 4001
@@ -18,7 +19,7 @@ services:
 
   core:
     <<: *backend
-    build: { context: ., dockerfile: core-service/Dockerfile }
+    build: { context: ../studybuddy-core-service }
     environment:
       <<: *env
       PORT: 4002
@@ -29,7 +30,7 @@ services:
 
   gateway:
     <<: *backend
-    build: { context: ., dockerfile: gateway/Dockerfile }
+    build: { context: ../studybuddy-gateway }
     environment:
       <<: *env
       PORT: 3000
@@ -39,7 +40,7 @@ services:
 
   frontend:
     restart: unless-stopped
-    build: frontend
+    build: ../studybuddy-frontend
     ports: ["3000:80"]
     depends_on: [gateway]
 

@@ -1,16 +1,16 @@
 {
   "name": "studybuddy",
   "version": "2.0.0",
-  "description": "StudyBuddy: платформа взаимного обучения студентов (микросервисы + React)",
+  "description": "StudyBuddy: главный репозиторий — документация, docker-compose, сквозные тесты и запуск всех проектов",
   "private": true,
   "license": "UNLICENSED",
   "engines": { "node": ">=20" },
   "scripts": {
+    "setup": "node scripts/setup.mjs",
     "dev": "node scripts/dev.mjs",
     "start": "node scripts/dev.mjs --no-reload",
     "lint": "node scripts/lint.mjs",
     "test": "node scripts/test.mjs",
-    "build": "node scripts/build.mjs",
     "new-sandbox": "node scripts/new-sandbox.mjs"
   }
 }

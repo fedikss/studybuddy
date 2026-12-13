@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-const roots = ['auth-service', 'core-service', 'gateway', 'shared', 'scripts'].filter((r) => existsSync(r));
+const roots = ['e2e', 'scripts'].filter((r) => existsSync(r));
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -23,7 +23,7 @@ for (const file of files) {
   const text = readFileSync(file, 'utf8');
   if (/(^|[\\/])src[\\/]/.test(file) && /console\.log\(/.test(text)) {
     failed = true;
-    process.stderr.write(`${file}: console.log запрещён в src/\n`);
+    process.stderr.write(`${file}: console.log запрещён\n`);
   }
   if (/\t/.test(text)) {
     failed = true;

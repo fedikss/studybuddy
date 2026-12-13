@@ -2,17 +2,18 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createServer: createGateway } = require('../src/server');
-const { createServer: createAuth } = require('../../auth-service/src/server');
-const { createAccounts } = require('../../auth-service/src/accounts');
-const { createServer: createCore } = require('../../core-service/src/server');
-const { createStore } = require('../../core-service/src/store');
+const { createServer: createGateway } = require('../../studybuddy-gateway/src/server');
+const { createServer: createAuth } = require('../../studybuddy-auth-service/src/server');
+const { createAccounts } = require('../../studybuddy-auth-service/src/accounts');
+const { createServer: createCore } = require('../../studybuddy-core-service/src/server');
+const { createStore } = require('../../studybuddy-core-service/src/store');
 
 const NOW = new Date('2026-11-30T05:00:00Z'); // понедельник, 08:00 МСК
 
 const listen = (server) => new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${server.address().port}`)));
 
 /**
+ * Сквозной тест системы. Репозитории сервисов лежат рядом с studybuddy (см. npm run setup).
  * Поднимает все три сервиса в одном процессе (порты выбираются автоматически)
  * и работает с системой так же, как фронтенд: через шлюз.
  */

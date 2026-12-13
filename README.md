@@ -1,67 +1,50 @@
 # StudyBuddy
 
-Платформа взаимного обучения студентов: находишь партнёра, которому можешь помочь, и который поможет тебе, записываешься на занятие, общаешься в комнате и оставляешь отзыв. Система состоит из **трёх бэкенд-сервисов** и **React-фронтенда**; разработка идёт в личных sandbox-ветках, прод — ветка `main`.
+Платформа взаимного обучения студентов: находишь партнёра, которому можешь помочь и который поможет тебе, записываешься на занятие, общаешься в комнате и оставляешь отзыв.
 
-## Архитектура
+Проект состоит из **отдельных репозиториев** (у каждого свой код, тесты, CI/CD и Docker-образ). Этот репозиторий — главный: схема системы, документация, `docker-compose`, сквозные тесты и скрипты для запуска всего вместе.
+
+| Репозиторий | Что это | Порт |
+|---|---|---|
+| [studybuddy](https://github.com/fedikss/studybuddy) | главный: документы, compose, сквозные тесты | — |
+| [studybuddy-frontend](https://github.com/fedikss/studybuddy-frontend) | веб-интерфейс (React + Vite, 11 экранов по макетам Figma) | 5173 (dev) / 80 (nginx) |
+| [studybuddy-gateway](https://github.com/fedikss/studybuddy-gateway) | API-шлюз: единая точка входа, проверка токенов | 3000 |
+| [studybuddy-auth-service](https://github.com/fedikss/studybuddy-auth-service) | аутентификация: регистрация, вход, токены, блокировка | 4001 |
+| [studybuddy-core-service](https://github.com/fedikss/studybuddy-core-service) | профили, подбор партнёров, занятия, чат, отзывы, модерация | 4002 |
 
 ```
-Браузер ─► frontend (React + Vite, nginx) ─► gateway :3000 ─┬─► auth-service :4001   (учётные записи, токены)
-                                                            └─► core-service :4002   (профили, поиск, занятия, чат, отзывы, админка)
-                                         core ──► auth (блокировка пользователей)
+Браузер ─► frontend (nginx) ─► gateway :3000 ─┬─► auth-service :4001
+                                              └─► core-service :4002 ──► auth-service (блокировка)
 ```
-
-Каждый сервис — **отдельный проект (папка)** в этом репозитории: свой код, тесты, README и Dockerfile.
-
-| Проект | Что делает |
-|---|---|
-| [`frontend/`](frontend) | веб-интерфейс: 11 экранов по макетам Figma (ЛР5) |
-| [`gateway/`](gateway) | API-шлюз: единственная точка входа, проверка токена, проксирование в core, ограничение частоты входа |
-| [`auth-service/`](auth-service) | аутентификация: регистрация, вход (scrypt + подписанный токен), проверка токена, блокировка доступа |
-| [`core-service/`](core-service) | основная логика: профили, подбор партнёров, календарь, занятия, чат, отзывы, жалобы, модерация |
-| [`shared/`](shared) | общий код сервисов: HTTP-каркас, клиент «сервис — сервис», хранилище, демо-данные |
 
 Подробнее: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Быстрый старт
 
-Нужен Node.js 20+. У бэкенда нет внешних зависимостей, зависимости есть только у фронтенда.
+Нужен Node.js 20+ и Git. Репозитории должны лежать **рядом** в одной папке.
 
 ```bash
-npm run dev                        # auth :4001, core :4002, gateway :3000 с автоперезапуском
-cd frontend && npm install && npm run dev    # фронтенд на http://localhost:5173 (/api → шлюз)
+git clone https://github.com/fedikss/studybuddy.git && cd studybuddy
+npm run setup          # клонирует остальные репозитории рядом
+npm run dev            # auth :4001, core :4002, gateway :3000
+# в другом окне:
+cd ../studybuddy-frontend && npm install && npm run dev      # http://localhost:5173
 ```
 
-Или без отдельного dev-сервера: `cd frontend && npm install && npm run build`, затем `npm start` — шлюз сам раздаст сайт на http://localhost:3000.
-
-Через Docker: `docker compose up --build` → http://localhost:3000.
+Через Docker: `docker compose up --build` (в этом репозитории) → http://localhost:3000.
 
 Демо-вход: `alina@edu.hse.ru` / `studybuddy1`, администратор: `admin@studybuddy.ru` / `admin12345`.
 
 ## Проверки
 
-```bash
-npm run lint                                   # линтер бэкенда
-npm test                                       # тесты сервисов + интеграционные (все три сервиса вместе)
-cd frontend && npm test && npm run build       # тесты и сборка фронтенда
-```
-
-## Конфигурация
-
-См. [.env.example](.env.example) и [docs/CONFIG_AND_RELEASES.md](docs/CONFIG_AND_RELEASES.md). Главное:
-
-| Переменная | Где | Назначение |
-|---|---|---|
-| `INTERNAL_KEY` | все сервисы | ключ «сервис — сервис»; без него внутренние маршруты закрыты. В production обязателен |
-| `AUTH_SECRET` | auth | секрет подписи токенов. В production обязателен |
-| `AUTH_URL`, `CORE_URL` | core, gateway | адреса сервисов |
-| `DATA_FILE` | auth, core | JSON-файл для сохранения данных (без него данные живут в памяти) |
-| `PORT` | все | порт сервиса |
+- В каждом репозитории: `npm run lint` и `npm test` (во frontend — `npm test` и `npm run build`).
+- Здесь: `npm test` — сквозные тесты: auth, core и gateway поднимаются вместе и проходят сценарии вход → поиск → запись → чат → отзыв → модерация.
 
 ## Как мы работаем с Git
 
-Сервисы — это проекты (папки), а не ветки. У каждого участника **одна** личная ветка `sandbox/<роль>-<номер>` (`backend-1`, `backend-2`, `frontend-1`, `frontend-2`, `devops-1`); в `main` (прод) вливаются только они — через Pull Request с проверками CI. Регламент: [docs/SANDBOX_WORKFLOW.md](docs/SANDBOX_WORKFLOW.md). Новая песочница: `npm run new-sandbox -- frontend 3`.
+У каждого репозитория своя прод-ветка `main` и личные ветки разработчиков `sandbox/<роль>-<номер>` (`backend-1`, `backend-2`, `frontend-1`, `frontend-2`, в главном — `devops-1`). Разработчик пишет в своей sandbox-ветке, затем Pull Request в `main` с проверками CI и Approve. Регламент: [docs/SANDBOX_WORKFLOW.md](docs/SANDBOX_WORKFLOW.md). Новая песочница: `npm run new-sandbox -- auth-service 3`.
 
-CI/CD ([.github/workflows](.github/workflows)): `ci.yml` — линтер, тесты (Node 20 и 22), фронтенд, сборка, Docker-образы; `cd.yml` — после слияния в `main` публикует образы в GHCR и (если включено) выкладывает на сервер; `release.yml` — релиз по тегу `vX.Y.Z`; `branch-policy.yml` — в `main` только из `sandbox/*` и `hotfix/*`.
+CI/CD: каждый репозиторий сам проверяет код и после слияния в `main` публикует образ в GitHub Container Registry (`ghcr.io/fedikss/<репозиторий>`); этот репозиторий выкладывает образы на сервер (`deploy.yml`, включается `DEPLOY_ENABLED=true`).
 
 ## Версии
 

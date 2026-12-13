@@ -1,11 +1,7 @@
-# Владельцы кода: автоматически назначаются ревьюерами PR
+# Репозиторий studybuddy (документация, сквозные тесты, compose, скрипты)
 *                               @studybuddy/tech-lead
 /.github/                       @studybuddy/devops
 /docker-compose*.yml            @studybuddy/devops
 /scripts/                       @studybuddy/devops
+/e2e/                           @studybuddy/backend
 /docs/                          @studybuddy/project-manager
-/auth-service/                  @studybuddy/backend
-/core-service/                  @studybuddy/backend
-/gateway/                       @studybuddy/backend
-/shared/                        @studybuddy/backend
-/frontend/                      @studybuddy/frontend

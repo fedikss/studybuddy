@@ -5,6 +5,8 @@ on:
     branches: [main, 'hotfix/**']
   push:
     branches: [main, 'sandbox/**', 'hotfix/**']
+  schedule:
+    - cron: '0 5 * * 1'   # раз в неделю: проверка, что сервисы по-прежнему работают вместе
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -14,79 +16,41 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Проверки (Node ${{ matrix.node }})
+  e2e:
+    name: Сквозные тесты (все сервисы вместе)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node: [20, 22]
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: studybuddy
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/studybuddy-auth-service
+          path: studybuddy-auth-service
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/studybuddy-core-service
+          path: studybuddy-core-service
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/studybuddy-gateway
+          path: studybuddy-gateway
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 22
       - name: Линтер
+        working-directory: studybuddy
         run: npm run lint
-      - name: Тесты сервисов (auth, core, gateway + интеграционные)
+      - name: Сквозные тесты
+        working-directory: studybuddy
         run: npm test
 
-  web:
-    name: Фронтенд (тесты и сборка)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - name: Установка зависимостей
-        run: npm ci
-      - name: Тесты
-        run: npm test
-      - name: Сборка
-        run: npm run build
-
-  build:
-    name: Сборка
-    needs: [test, web]
+  compose:
+    name: Проверка docker-compose
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Сборка бэкенда
-        run: npm run build
-      - name: Сохранить сборку
-        uses: actions/upload-artifact@v4
-        with:
-          name: studybuddy-dist-${{ github.sha }}
-          path: dist/
-          retention-days: 14
-
-  docker:
-    name: Docker-образ (${{ matrix.image }})
-    needs: [test, web]
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { image: auth-service, context: '.', file: auth-service/Dockerfile }
-          - { image: core-service, context: '.', file: core-service/Dockerfile }
-          - { image: gateway, context: '.', file: gateway/Dockerfile }
-          - { image: frontend, context: frontend, file: frontend/Dockerfile }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - name: Проверка сборки образа (без публикации)
-        uses: docker/build-push-action@v6
-        with:
-          context: ${{ matrix.context }}
-          file: ${{ matrix.file }}
-          push: false
+      - name: Разбор compose-файлов
+        run: |
+          docker compose -f docker-compose.yml config -q
+          IMAGE_PREFIX=ghcr.io/x INTERNAL_KEY=k AUTH_SECRET=s docker compose -f docker-compose.prod.yml config -q

@@ -1,9 +1,0 @@
-{
-  "name": "studybuddy-core-service",
-  "version": "2.0.0",
-  "description": "StudyBuddy: основной сервис (профили, подбор партнёров, занятия, чат, отзывы, модерация)",
-  "private": true,
-  "license": "UNLICENSED",
-  "engines": { "node": ">=20" },
-  "scripts": { "start": "node src/index.js" }
-}
