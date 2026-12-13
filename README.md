@@ -1,66 +1,66 @@
 # StudyBuddy
 
-Веб-приложение и серверная часть платформы взаимного обучения студентов (MVP). Репозиторий учебный: на нём отрабатываются Git Flow, проверка кода и CI/CD (лабораторная работа №7).
+Платформа взаимного обучения студентов: находишь партнёра, которому можешь помочь, и который поможет тебе, записываешься на занятие, общаешься в комнате и оставляешь отзыв. Система состоит из **трёх бэкенд-сервисов** и **React-фронтенда**; разработка идёт в личных sandbox-ветках, прод — ветка `main`.
 
-## Что внутри
+## Архитектура
 
-| Модуль | Назначение | Задача в Jira |
+```
+Браузер ─► frontend (React + Vite, nginx) ─► gateway :3000 ─┬─► auth-service :4001   (учётные записи, токены)
+                                                            └─► core-service :4002   (профили, поиск, занятия, чат, отзывы, админка)
+                                         core ──► auth (блокировка пользователей)
+```
+
+| Каталог | Сервис | Что делает |
 |---|---|---|
-| `src/profile.js` | валидация профиля пользователя | SAM1-17 (US-07) |
-| `src/matching.js` | подбор партнёров по предмету, уровню, времени | SAM1-18 (US-08) |
-| `src/meetings.js` | запись и отмена занятий | SAM1-19 (US-09) |
-| `src/server.js` | HTTP-сервер: маршруты `/health`, `/api/profiles`, `/api/match`, раздача фронтенда | SAM1-22 (US-12) |
-| `src/api.js`, `src/auth.js`, `src/store.js` | REST API приложения: вход, профиль, поиск, календарь, занятия, чат, отзывы, админка | — |
-| `web/` | фронтенд (React + Vite) по макетам Figma из ЛР5 | — |
-| `.github/workflows` | CI/CD: проверки, сборка, деплой на тестовый сервер, релиз | SAM1-20 (US-10) |
+| `frontend/` | веб-интерфейс | 11 экранов по макетам Figma (ЛР5): вход, регистрация, профиль, поиск, календарь, комната, отзыв, админка |
+| `backend/gateway/` | API-шлюз | единственная точка входа: проверяет токен в auth, пробрасывает запросы в core с личностью пользователя, оркестрирует регистрацию, ограничивает частоту попыток входа |
+| `backend/auth-service/` | аутентификация | регистрация, вход (scrypt + подписанный токен), проверка токена, блокировка доступа |
+| `backend/core-service/` | основная логика | профили, подбор партнёров, календарь, занятия, чат, отзывы, жалобы, модерация |
+| `backend/shared/` | общий код | HTTP-каркас, клиент «сервис — сервис», внутренний ключ, JSON-хранилище, демо-данные |
+
+Подробнее: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Быстрый старт
 
-Требуется Node.js 20 или новее. У сервера нет внешних зависимостей, зависимости есть только у фронтенда (`web/`).
+Нужен Node.js 20+. У бэкенда нет внешних зависимостей, зависимости есть только у фронтенда.
 
 ```bash
-npm run lint     # проверка кода сервера
-npm test         # тесты сервера
-npm run build    # сборка сервера в папку dist/
-npm start        # сервер на порту 3000 (PORT); отдаёт web/dist, если он собран
+npm run dev                        # auth :4001, core :4002, gateway :3000 с автоперезапуском
+cd frontend && npm install && npm run dev    # фронтенд на http://localhost:5173 (/api → шлюз)
 ```
 
-### Запуск приложения целиком
+Или без отдельного dev-сервера: `cd frontend && npm install && npm run build`, затем `npm start` — шлюз сам раздаст сайт на http://localhost:3000.
+
+Через Docker: `docker compose up --build` → http://localhost:3000.
+
+Демо-вход: `alina@edu.hse.ru` / `studybuddy1`, администратор: `admin@studybuddy.ru` / `admin12345`.
+
+## Проверки
 
 ```bash
-cd web
-npm install
-npm run build    # собрать фронтенд в web/dist
-cd ..
-npm start        # открыть http://localhost:3000
+npm run lint                                   # линтер бэкенда
+npm test                                       # тесты сервисов + интеграционные (все три сервиса вместе)
+cd frontend && npm test && npm run build       # тесты и сборка фронтенда
 ```
 
-Режим разработки фронтенда (горячая перезагрузка, запросы `/api` идут на порт 3000):
+## Конфигурация
 
-```bash
-npm start                  # в одном терминале
-cd web && npm run dev      # во втором, http://localhost:5173
-```
+См. [.env.example](.env.example) и [docs/CONFIG_AND_RELEASES.md](docs/CONFIG_AND_RELEASES.md). Главное:
 
-Демо-аккаунты (пароль `studybuddy1`): `alina@edu.hse.ru`, `m.orlov@msu.ru`, `e.leb@mipt.ru`. Администратор: `admin@studybuddy.ru` / `admin12345`.
+| Переменная | Где | Назначение |
+|---|---|---|
+| `INTERNAL_KEY` | все сервисы | ключ «сервис — сервис»; без него внутренние маршруты закрыты. В production обязателен |
+| `AUTH_SECRET` | auth | секрет подписи токенов. В production обязателен |
+| `AUTH_URL`, `CORE_URL` | core, gateway | адреса сервисов |
+| `DATA_FILE` | auth, core | JSON-файл для сохранения данных (без него данные живут в памяти) |
+| `PORT` | все | порт сервиса |
 
-Переменные окружения: `PORT`, `AUTH_SECRET` (секрет подписи токенов, обязательно задать в проде), `DATA_FILE` (путь к JSON-файлу для сохранения данных), `STATIC_DIR` (папка с фронтендом).
+## Как мы работаем с Git
 
-Проверка работы:
+У каждого участника своя ветка `sandbox/<роль>-<номер>`, а в `main` (прод) вливаются только они — через Pull Request с проверками CI. Регламент: [docs/SANDBOX_WORKFLOW.md](docs/SANDBOX_WORKFLOW.md). Новая песочница: `npm run new-sandbox -- frontend 3`.
 
-```bash
-curl http://localhost:3000/health
-curl -X POST http://localhost:3000/api/match -H "Content-Type: application/json" -d '{"seekerId":"u1"}'
-```
-
-## Ветки и процессы
-
-- Регламент ветвления: [docs/GIT_FLOW.md](docs/GIT_FLOW.md)
-- Конфигурации и релизы: [docs/CONFIG_AND_RELEASES.md](docs/CONFIG_AND_RELEASES.md)
-- Защита веток на GitHub: [docs/BRANCH_PROTECTION.md](docs/BRANCH_PROTECTION.md)
-- Чек-лист проверки кода: [docs/CODE_REVIEW_CHECKLIST.md](docs/CODE_REVIEW_CHECKLIST.md)
-- Журнал проверок кода (ЛР7): [docs/CODE_REVIEW_LOG.md](docs/CODE_REVIEW_LOG.md)
+CI/CD ([.github/workflows](.github/workflows)): `ci.yml` — линтер, тесты (Node 20 и 22), фронтенд, сборка, Docker-образы; `cd.yml` — после слияния в `main` публикует образы в GHCR и (если включено) выкладывает на сервер; `release.yml` — релиз по тегу `vX.Y.Z`; `branch-policy.yml` — в `main` только из `sandbox/*` и `hotfix/*`.
 
 ## Версии
 
-См. [CHANGELOG.md](CHANGELOG.md). Версионирование — SemVer (`MAJOR.MINOR.PATCH`).
+См. [CHANGELOG.md](CHANGELOG.md). Версионирование — SemVer. Jira: проект SAM1.
