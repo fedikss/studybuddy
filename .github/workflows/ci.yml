@@ -23,17 +23,34 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: studybuddy
+      # Сервисы берём из ветки с тем же именем (feature/SAM1-48-… во всех репозиториях),
+      # если её нет — из develop. Так сквозные тесты проверяют согласованные изменения.
+      - name: Выбор веток сервисов
+        id: refs
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          for svc in auth-service core-service gateway; do
+            repo="https://github.com/$OWNER/studybuddy-$svc.git"
+            if git ls-remote --exit-code --heads "$repo" "$BRANCH" >/dev/null; then ref="$BRANCH"; else ref=develop; fi
+            echo "studybuddy-$svc → $ref"
+            echo "${svc%%-*}=$ref" >> "$GITHUB_OUTPUT"
+          done
       - uses: actions/checkout@v4
         with:
           repository: ${{ github.repository_owner }}/studybuddy-auth-service
+          ref: ${{ steps.refs.outputs.auth }}
           path: studybuddy-auth-service
       - uses: actions/checkout@v4
         with:
           repository: ${{ github.repository_owner }}/studybuddy-core-service
+          ref: ${{ steps.refs.outputs.core }}
           path: studybuddy-core-service
       - uses: actions/checkout@v4
         with:
           repository: ${{ github.repository_owner }}/studybuddy-gateway
+          ref: ${{ steps.refs.outputs.gateway }}
           path: studybuddy-gateway
       - uses: actions/setup-node@v4
         with:
@@ -53,4 +70,4 @@ jobs:
       - name: Разбор compose-файлов
         run: |
           docker compose -f docker-compose.yml config -q
-          IMAGE_PREFIX=ghcr.io/x INTERNAL_KEY=k AUTH_SECRET=s docker compose -f docker-compose.prod.yml config -q
+          IMAGE_PREFIX=ghcr.io/x INTERNAL_KEY=k AUTH_SECRET=s TURN_SECRET=t TURN_HOST=example.org docker compose -f docker-compose.prod.yml config -q

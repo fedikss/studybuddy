@@ -11,27 +11,42 @@ services:
   auth:
     <<: *backend
     image: ${IMAGE_PREFIX:?}/studybuddy-auth-service:${TAG:-latest}
-    environment: { <<: *env, PORT: 4001, DATA_FILE: /data/auth.json }
+    environment: { <<: *env, PORT: 4001, DATA_FILE: /data/auth.sqlite }
     volumes: [auth-data:/data]
 
   core:
     <<: *backend
     image: ${IMAGE_PREFIX:?}/studybuddy-core-service:${TAG:-latest}
-    environment: { <<: *env, PORT: 4002, AUTH_URL: "http://auth:4001", DATA_FILE: /data/core.json }
+    environment: { <<: *env, PORT: 4002, AUTH_URL: "http://auth:4001", DATA_FILE: /data/core.sqlite }
     volumes: [core-data:/data]
     depends_on: [auth]
 
   gateway:
     <<: *backend
     image: ${IMAGE_PREFIX:?}/studybuddy-gateway:${TAG:-latest}
-    environment: { <<: *env, PORT: 3000, AUTH_URL: "http://auth:4001", CORE_URL: "http://core:4002" }
+    environment: { <<: *env, PORT: 3000, AUTH_URL: "http://auth:4001", CORE_URL: "http://core:4002", TURN_URL: "turn:${TURN_HOST:?задайте TURN_HOST (публичный адрес сервера)}:3478", TURN_SECRET: "${TURN_SECRET:?задайте TURN_SECRET}" }
     depends_on: [auth, core]
 
   frontend:
     restart: unless-stopped
     image: ${IMAGE_PREFIX:?}/studybuddy-frontend:${TAG:-latest}
-    ports: ["80:80"]
+    ports: ["80:80", "443:443"]
+    # HTTPS (нужен для звонков вне localhost): положите fullchain.pem и privkey.pem в ./certs и раскомментируйте тома
+    # volumes:
+    #   - ./certs:/etc/nginx/certs:ro
+    #   - ../studybuddy-frontend/nginx.tls.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on: [gateway]
+
+  # STUN/TURN для видеозвонков: без TURN соединение не пробьётся через строгие NAT и корпоративные сети.
+  # Шлюз выдаёт клиентам временные учётные данные (HMAC от TURN_SECRET, схема coturn use-auth-secret).
+  turn:
+    image: coturn/coturn:4.6
+    restart: unless-stopped
+    network_mode: host
+    command: >
+      -n --realm=studybuddy --use-auth-secret --static-auth-secret=${TURN_SECRET:?задайте TURN_SECRET}
+      --listening-port=3478 --min-port=49160 --max-port=49200 --fingerprint --no-cli
+      --no-multicast-peers --denied-peer-ip=10.0.0.0-10.255.255.255 --denied-peer-ip=192.168.0.0-192.168.255.255 --denied-peer-ip=172.16.0.0-172.31.255.255
 
 volumes:
   auth-data:

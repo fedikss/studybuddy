@@ -1,6 +1,6 @@
 {
   "name": "studybuddy",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "StudyBuddy: главный репозиторий — документация, docker-compose, сквозные тесты и запуск всех проектов",
   "private": true,
   "license": "UNLICENSED",
