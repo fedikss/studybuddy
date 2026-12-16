@@ -10,6 +10,12 @@ ARG REF
 ARG OWNER
 RUN apk add --no-cache git
 WORKDIR /src
+# Список веток каждого репозитория: при новом коммите он меняется, и Docker не берёт клон из кэша.
+# Без этого автодеплой (без очистки кэша) собрал бы старую версию кода.
+ADD https://github.com/$OWNER/studybuddy-auth-service.git/info/refs?service=git-upload-pack /tmp/refs/auth
+ADD https://github.com/$OWNER/studybuddy-core-service.git/info/refs?service=git-upload-pack /tmp/refs/core
+ADD https://github.com/$OWNER/studybuddy-gateway.git/info/refs?service=git-upload-pack /tmp/refs/gateway
+ADD https://github.com/$OWNER/studybuddy-frontend.git/info/refs?service=git-upload-pack /tmp/refs/frontend
 RUN for repo in auth-service core-service gateway frontend; do \
       git clone --depth 1 --branch "$REF" "https://github.com/$OWNER/studybuddy-$repo.git" "$repo" || exit 1; \
     done
