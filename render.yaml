@@ -1,0 +1,19 @@
+# Render Blueprint: один бесплатный веб-сервис со всей системой (см. deploy/Dockerfile и docs/HOSTING.md).
+services:
+  - type: web
+    name: studybuddy
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: develop
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: INTERNAL_KEY
+        generateValue: true
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: TURN_SECRET
+        generateValue: true

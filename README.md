@@ -35,6 +35,8 @@ cd ../studybuddy-frontend && npm install && npm run dev      # http://localhost:
 
 Демо-вход: `alina@edu.hse.ru` / `studybuddy1`, администратор: `admin@studybuddy.ru` / `admin12345`.
 
+Онлайн-версия: Render, образ «всё в одном» из `develop` — см. [docs/HOSTING.md](docs/HOSTING.md).
+
 ## Проверки
 
 - В каждом репозитории: `npm run lint` и `npm test` (во frontend — `npm test` и `npm run build`).
