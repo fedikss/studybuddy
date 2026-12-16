@@ -36,6 +36,8 @@ services:
       PORT: 3000
       AUTH_URL: http://auth:4001
       CORE_URL: http://core:4002
+      TURN_URL: ${TURN_URL:-}
+      TURN_SECRET: ${TURN_SECRET:-dev-turn-secret}
     depends_on: [auth, core]
 
   frontend:
@@ -43,6 +45,20 @@ services:
     build: ../studybuddy-frontend
     ports: ["3000:80"]
     depends_on: [gateway]
+
+  # STUN/TURN для видеозвонков: без TURN соединение не пробьётся через строгие NAT и корпоративные сети.
+  # Шлюз выдаёт клиентам временные учётные данные (HMAC от TURN_SECRET, схема coturn use-auth-secret).
+  # Локально не нужен (на одном компьютере хватает STUN). Для проверки на Linux: docker compose --profile turn up,
+  # TURN_URL=turn:<адрес-компьютера>:3478. network_mode: host работает только в Linux.
+  turn:
+    profiles: [turn]
+    image: coturn/coturn:4.6
+    restart: unless-stopped
+    network_mode: host
+    command: >
+      -n --realm=studybuddy --use-auth-secret --static-auth-secret=${TURN_SECRET:-dev-turn-secret}
+      --listening-port=3478 --min-port=49160 --max-port=49200 --fingerprint --no-cli
+      --no-multicast-peers --denied-peer-ip=10.0.0.0-10.255.255.255 --denied-peer-ip=192.168.0.0-192.168.255.255 --denied-peer-ip=172.16.0.0-172.31.255.255
 
 volumes:
   auth-data:
