@@ -1,13 +1,15 @@
 // Локальный запуск всех серверных проектов: auth (4001), core (4002), gateway (3000).
+// Данные auth и core сохраняются в базах SQLite в ../.studybuddy-data (удалите папку, чтобы сбросить демо-данные).
 // Репозитории должны лежать рядом (npm run setup). Фронтенд: в studybuddy-frontend `npm run dev` (порт 5173, /api → gateway).
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 
+const dataDir = resolve('..', '.studybuddy-data');
 const common = { ...process.env, INTERNAL_KEY: process.env.INTERNAL_KEY || 'dev-internal-key', AUTH_SECRET: process.env.AUTH_SECRET || 'dev-secret-change-me' };
 const services = [
-  { name: 'auth', repo: 'studybuddy-auth-service', env: { PORT: '4001' } },
-  { name: 'core', repo: 'studybuddy-core-service', env: { PORT: '4002', AUTH_URL: 'http://localhost:4001' } },
+  { name: 'auth', repo: 'studybuddy-auth-service', env: { PORT: '4001', DATA_FILE: resolve(dataDir, 'auth.sqlite') } },
+  { name: 'core', repo: 'studybuddy-core-service', env: { PORT: '4002', DATA_FILE: resolve(dataDir, 'core.sqlite'), AUTH_URL: 'http://localhost:4001' } },
   { name: 'gateway', repo: 'studybuddy-gateway', env: { PORT: '3000', AUTH_URL: 'http://localhost:4001', CORE_URL: 'http://localhost:4002' } },
 ];
 const watch = !process.argv.includes('--no-reload');
