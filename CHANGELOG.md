@@ -2,6 +2,11 @@
 
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [2.1.0] — 2026-12-17
+- Сквозные тесты безопасности: JWT, ротация refresh-токенов, смена пароля, данные SQLite переживают перезапуск.
+- docker-compose: базы SQLite в томах, nginx с HTTPS, TURN-сервер coturn для звонков; docs/SECURITY.md.
+- CI берёт одноимённые ветки сервисов для сквозных тестов.
+
 ## [2.0.0] — не выпущено
 
 ### Изменено
