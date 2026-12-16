@@ -11,13 +11,13 @@ services:
   auth:
     <<: *backend
     image: ${IMAGE_PREFIX:?}/studybuddy-auth-service:${TAG:-latest}
-    environment: { <<: *env, PORT: 4001, DATA_FILE: /data/auth.json }
+    environment: { <<: *env, PORT: 4001, DATA_FILE: /data/auth.sqlite }
     volumes: [auth-data:/data]
 
   core:
     <<: *backend
     image: ${IMAGE_PREFIX:?}/studybuddy-core-service:${TAG:-latest}
-    environment: { <<: *env, PORT: 4002, AUTH_URL: "http://auth:4001", DATA_FILE: /data/core.json }
+    environment: { <<: *env, PORT: 4002, AUTH_URL: "http://auth:4001", DATA_FILE: /data/core.sqlite }
     volumes: [core-data:/data]
     depends_on: [auth]
 
