@@ -177,3 +177,36 @@ test('администрирование и модерация', async (t) => {
     assert.equal(warn.body.status, 'warned');
   });
 });
+
+test('новый пользователь с редкими предметами и своим расписанием видит остальных и виден им', async (t) => {
+  const { call, login } = await start(t);
+  const admin = await login('admin@studybuddy.ru', 'admin12345');
+  const reg = await call('POST', '/api/auth/register', {
+    name: 'Иван Редкий',
+    email: 'rare@edu.ru',
+    password: 'password1',
+    teach: [{ subject: 'Латынь', level: 'advanced' }],
+    learn: [{ subject: 'Китайский', level: 'beginner' }],
+    slots: ['Sun-21'],
+    formats: ['chat'],
+    goal: 'hobby',
+  });
+  assert.equal(reg.status, 201);
+  const id = reg.body.user.id;
+  assert.equal((await call('PATCH', `/api/admin/users/${id}`, { status: 'active' }, admin)).body.status, 'active');
+
+  const mine = await call('GET', '/api/search', undefined, reg.body.token);
+  assert.equal(mine.status, 200);
+  assert.ok(mine.body.results.length >= 3, 'новичок видит активных пользователей');
+  assert.ok(mine.body.results.every((x) => x.id !== id && x.id !== 'u4' && x.id !== 'u7'));
+
+  const alina = await login('alina@edu.hse.ru', 'studybuddy1');
+  const theirs = await call('GET', '/api/search', undefined, alina);
+  assert.equal(theirs.body.results[0].id, 'u2', 'лучшее совпадение по-прежнему первым');
+  const rare = theirs.body.results.find((x) => x.id === id);
+  assert.ok(rare, 'новичок виден другим');
+  assert.deepEqual(rare.commonSlots, []);
+
+  const bySubject = await call('GET', '/api/search?subject=' + encodeURIComponent('Латынь'), undefined, alina);
+  assert.deepEqual(bySubject.body.results.map((x) => x.id), [id], 'фильтр по предмету оставляет только тех, кто его преподаёт');
+});
